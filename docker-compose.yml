@@ -50,7 +50,12 @@ services:
       - .env
     volumes:
       - ./node-ingest/ingest.py:/app/ingest.py
-      - ./certs/ca.crt:/app/certs/ca.crt:ro
+      - type: bind
+        source: ./certs/ca.crt
+        target: /app/certs/ca.crt
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - smartnodes-net
     restart: unless-stopped
