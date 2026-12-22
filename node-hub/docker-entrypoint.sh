@@ -64,10 +64,23 @@ if [ ! -f "$CERT_DIR/server.crt" ] || [ ! -f "$CERT_DIR/server.key" ]; then
     echo "TLS certificates generated."
 
     # Export public CA certificate for MQTT clients
+    SHARED_CERT_DIR="/shared-certs"
+
+    mkdir -p "$SHARED_CERT_DIR"
+
     if [ -f "$CERT_DIR/ca.crt" ]; then
-        cp "$CERT_DIR/ca.crt" /shared-certs/ca.crt
-        chmod 644 /shared-certs/ca.crt
-        echo "Public CA certificate exported to /shared-certs/ca.crt"
+        if [ -d "$SHARED_CERT_DIR/ca.crt" ]; then
+            echo "ERROR: $SHARED_CERT_DIR/ca.crt is a directory, expected a file."
+            exit 1
+        fi
+
+        cp "$CERT_DIR/ca.crt" "$SHARED_CERT_DIR/ca.crt"
+        chmod 644 "$SHARED_CERT_DIR/ca.crt"
+
+        echo "Public CA certificate exported to $SHARED_CERT_DIR/ca.crt"
+    else
+        echo "ERROR: CA certificate not found: $CERT_DIR/ca.crt"
+        exit 1
     fi
 fi
 
