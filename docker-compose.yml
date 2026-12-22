@@ -31,6 +31,8 @@ services:
     volumes:
       - ./node-hub/mosquitto.conf:/mosquitto/config/mosquitto.conf
       - mosquitto_data:/mosquitto/data
+      - mosquitto_certs:/mosquitto/config/certs
+      - ./certs:/shared-certs
     networks:
       - smartnodes-net
     restart: unless-stopped
@@ -48,6 +50,7 @@ services:
       - .env
     volumes:
       - ./node-ingest/ingest.py:/app/ingest.py
+      - ./certs/ca.crt:/app/certs/ca.crt:ro
     networks:
       - smartnodes-net
     restart: unless-stopped
@@ -73,6 +76,7 @@ services:
 volumes:
   pgroot: {}
   mosquitto_data: {}
+  mosquitto_certs: {}
 
 networks:
   smartnodes-net:

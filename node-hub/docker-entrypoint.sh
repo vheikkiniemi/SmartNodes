@@ -62,6 +62,13 @@ if [ ! -f "$CERT_DIR/server.crt" ] || [ ! -f "$CERT_DIR/server.key" ]; then
     chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
 
     echo "TLS certificates generated."
+
+    # Export public CA certificate for MQTT clients
+    if [ -f "$CERT_DIR/ca.crt" ]; then
+        cp "$CERT_DIR/ca.crt" /shared-certs/ca.crt
+        chmod 644 /shared-certs/ca.crt
+        echo "Public CA certificate exported to /shared-certs/ca.crt"
+    fi
 fi
 
 # Always ensure correct permissions
