@@ -42,7 +42,8 @@ services:
     container_name: node-ingest
     hostname: node-ingest
     depends_on:
-      - node-hub
+      - node-hub:
+        condition: service_started
       - node-vault
     environment:
       PGHOST: node-vault
@@ -50,12 +51,7 @@ services:
       - .env
     volumes:
       - ./node-ingest/ingest.py:/app/ingest.py
-      - type: bind
-        source: ./certs/ca.crt
-        target: /app/certs/ca.crt
-        read_only: true
-        bind:
-          create_host_path: false
+      - ./certs:/app/certs:ro
     networks:
       - smartnodes-net
     restart: unless-stopped
