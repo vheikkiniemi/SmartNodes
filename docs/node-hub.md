@@ -13,6 +13,7 @@
 
 ``` bash
 docker compose up -d --build node-hub
+docker compose up -d --build --force-recreate node-hub
 docker logs -f node-hub
 docker exec -it node-hub /bin/sh
 ```
