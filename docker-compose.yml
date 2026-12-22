@@ -21,14 +21,13 @@ services:
     build: ./node-hub
     container_name: node-hub
     hostname: node-hub
-    depends_on:
-      - node-vault
     environment:
       PGHOST: node-vault
     env_file:
       - .env
     ports:
       - "${HUB_PORT}:${HUB_PORT}"
+      - "${HUB_TLS_PORT}:${HUB_TLS_PORT}"
     volumes:
       - ./node-hub/mosquitto.conf:/mosquitto/config/mosquitto.conf
       - mosquitto_data:/mosquitto/data
@@ -58,8 +57,6 @@ services:
     image: node-gateway
     container_name: node-gateway  
     hostname: node-gateway
-    depends_on:
-      - node-vault
     environment:
       PGHOST: node-vault
     env_file:
