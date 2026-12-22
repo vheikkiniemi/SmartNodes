@@ -64,5 +64,11 @@ if [ ! -f "$CERT_DIR/server.crt" ] || [ ! -f "$CERT_DIR/server.key" ]; then
     echo "TLS certificates generated."
 fi
 
+# Always ensure correct permissions
+chown mosquitto:mosquitto "$CERT_DIR/server.key"
+chmod 600 "$CERT_DIR/server.key"
+
+chmod 644 "$CERT_DIR/server.crt" "$CERT_DIR/ca.crt"
+
 # Start Mosquitto
 exec mosquitto -c /mosquitto/config/mosquitto.conf
