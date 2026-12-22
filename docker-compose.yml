@@ -42,9 +42,10 @@ services:
     container_name: node-ingest
     hostname: node-ingest
     depends_on:
-      - node-hub:
+      node-hub:
         condition: service_started
-      - node-vault
+      node-vault:
+        condition: service_started
     environment:
       PGHOST: node-vault
     env_file:
