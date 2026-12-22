@@ -18,7 +18,7 @@ docker logs -f node-hub
 docker exec -it node-hub /bin/sh
 ```
 
-## Connecting (using example script)
+## Connecting (using example script -> Does not work without node-ingestor)
 
 ```bash
 cd examples
@@ -27,7 +27,7 @@ python .\subscriber.py
 
 The subscriber listens for MQTT messages published to configured topics.
 
-## Publishing (using example script)
+## Publishing (using example script -> Does not work without node-ingestor)
 
 ```bash
 cd examples
@@ -38,7 +38,7 @@ The publisher sends example telemetry data to the broker.
 
 ## Useful troubleshooting
 
-Subscribe to all device topics:
+Subscribe to all device topics (Does not work without node-ingestor):
 
 ``` bash
 docker exec -it node-hub mosquitto_sub -h node-hub -t 'devices/#' -v

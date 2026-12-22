@@ -21,8 +21,6 @@ services:
     build: ./node-hub
     container_name: node-hub
     hostname: node-hub
-    depends_on:
-      - node-ingest
     environment:
       PGHOST: node-vault
     env_file:
