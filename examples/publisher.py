@@ -8,9 +8,10 @@ from datetime import datetime, UTC
 # Linux: sudo apt install python3-paho-mqtt
 # Python packages: pip install paho-mqtt
 
-BROKER = "80.186.144.43"
+BROKER = "localhost"
 PORT = 1883
 DEVICE_NAME = "pi1"
+PASSWORD = "vAkKWyKsZ4_N"
 
 def on_connect(client, userdata, flags, rc, properties=None):
     print("✅ Connected with result code:", rc)
@@ -22,6 +23,7 @@ client = mqtt.Client(
 )
 
 client.on_connect = on_connect
+#client.username_pw_set(DEVICE_NAME, PASSWORD) 
 
 print("✅ Connecting to", BROKER)
 client.connect(BROKER, PORT, 60)

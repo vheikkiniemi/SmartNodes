@@ -4,15 +4,21 @@ import json
 import time
 import random
 from datetime import datetime, UTC
+from pathlib import Path
 
 # Make sure to install dependencies before running:
 # Linux: sudo apt install python3-paho-mqtt
 # Python packages: pip install paho-mqtt
 
-BROKER = "80.186.144.43"
+BROKER = "localhost"
 PORT = 8883
 DEVICE_NAME = "pi1"
-CA_CERT = "ca.crt"
+PASSWORD = "vAkKWyKsZ4_N"
+
+CA_CERT = Path(__file__).resolve().parent.parent / "certs" / "ca.crt"
+
+if not CA_CERT.is_file():
+    raise FileNotFoundError(f"MQTT CA certificate not found: {CA_CERT}")
 
 def on_connect(client, userdata, flags, rc, properties=None):
     print("✅ Connected with result code:", rc)
@@ -24,6 +30,9 @@ client = mqtt.Client(
 )
 
 client.on_connect = on_connect
+
+# Set username and password for authentication
+client.username_pw_set(DEVICE_NAME, PASSWORD) 
 
 # Enable TLS and verify broker certificate
 client.tls_set(

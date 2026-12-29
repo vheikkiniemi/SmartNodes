@@ -36,6 +36,12 @@ services:
     networks:
       - smartnodes-net
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_ctrl -h localhost -p 1883 -u \"$${DYNSEC_ADMIN_USER}\" -P \"$${DYNSEC_ADMIN_PASS}\" dynsec listRoles >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
 
   node-ingest:
     build: ./node-ingest
@@ -43,7 +49,7 @@ services:
     hostname: node-ingest
     depends_on:
       node-hub:
-        condition: service_started
+        condition: service_healthy
       node-vault:
         condition: service_started
     environment:

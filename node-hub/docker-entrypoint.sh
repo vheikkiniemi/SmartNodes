@@ -44,7 +44,7 @@ if [ ! -f "$CERT_DIR/server.crt" ] || [ ! -f "$CERT_DIR/server.key" ]; then
         -out "$CERT_DIR/server.csr" \
         -subj "/CN=node-hub"
     cat > "$CERT_DIR/server.ext" <<EOF
-subjectAltName=IP:${MQTT_PUBLIC_IP},DNS:node-hub
+subjectAltName=IP:${MQTT_PUBLIC_IP},DNS:node-hub,DNS:localhost
 extendedKeyUsage=serverAuth
 EOF
     openssl x509 -req \

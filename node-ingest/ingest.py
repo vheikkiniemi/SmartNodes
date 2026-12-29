@@ -160,6 +160,7 @@ def on_connect(client, userdata, flags, rc, properties=None):
         print(f"❌ Connection failed: {rc}")
         
     client.subscribe("devices/#")
+    client.subscribe("secured/#")
     client.subscribe("$SYS/#")
 
 
