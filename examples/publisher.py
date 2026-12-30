@@ -10,8 +10,8 @@ from datetime import datetime, UTC
 
 BROKER = "localhost"
 PORT = 1883
-DEVICE_NAME = "pi1"
-PASSWORD = "vAkKWyKsZ4_N"
+DEVICE_NAME = "pi8"
+PASSWORD = "e3c408d8-d72e-4a35-b890-68fe8db20a19"
 
 def on_connect(client, userdata, flags, rc, properties=None):
     print("✅ Connected with result code:", rc)
@@ -23,7 +23,7 @@ client = mqtt.Client(
 )
 
 client.on_connect = on_connect
-#client.username_pw_set(DEVICE_NAME, PASSWORD) 
+client.username_pw_set(DEVICE_NAME, PASSWORD) 
 
 print("✅ Connecting to", BROKER)
 client.connect(BROKER, PORT, 60)
@@ -44,7 +44,7 @@ try:
             "timestamp": datetime.now(UTC).isoformat()
         }
 
-        topic = f"devices/{DEVICE_NAME}/temperature"
+        topic = f"secured/{DEVICE_NAME}/temperature"
 
         result = client.publish(topic, json.dumps(payload), qos=1)
 

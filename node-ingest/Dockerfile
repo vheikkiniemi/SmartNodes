@@ -11,12 +11,12 @@ WORKDIR /app
 # Copy mosquitto init script and ingest script into the container
 COPY docker-entrypoint.sh .
 COPY ingest.py .
-COPY create_mqtt_client.sh .
+COPY provision_device.py .
 
 # Make the scripts executable
 RUN chmod +x /app/docker-entrypoint.sh \
     && chmod +x /app/ingest.py \
-    && chmod +x /app/create_mqtt_client.sh
+    && chmod +x /app/provision_device.py
 
 # Install dependencies
 COPY requirements.txt .

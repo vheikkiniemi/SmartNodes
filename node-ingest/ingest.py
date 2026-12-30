@@ -4,6 +4,12 @@ import psycopg2
 import os
 import re
 from datetime import datetime
+import ssl
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from provision_device import get_api_key, provision
+AUTO_PROVISION_DEVICES = {"pi8"}
+provisioning_worker = ThreadPoolExecutor(max_workers=1)
 
 DB_CONFIG = {
     "host": os.environ.get("PGHOST"),
@@ -13,9 +19,13 @@ DB_CONFIG = {
 }
 
 BROKER = "node-hub"
-PORT = int(os.environ.get("HUB_PORT"))
+PORT = int(os.environ.get("HUB_TLS_PORT"))
 INGESTORUSER = os.environ.get("INGESTORUSER")
 INGESTORPASS = os.environ.get("INGESTORPASS")
+CA_CERT = Path(__file__).resolve().parent / "certs" / "ca.crt"
+
+if not CA_CERT.is_file():
+    raise FileNotFoundError(f"MQTT CA certificate not found: {CA_CERT}")
 
 """ Debugging environment variables - make sure they are loaded correctly
 print("ENV DEBUG:")
@@ -32,6 +42,12 @@ IGNORED_CLIENT_IDS = {
     INGESTORUSER,
     "mqtt-debug",
 }
+
+def provision_registered_device(device_name):
+    try:
+        provision(device_name, get_api_key(device_name))
+    except Exception as exc:
+        print(f"❌ Provisioning failed for {device_name}: {exc}")
 
 def is_device_client(client_id):
     if client_id.startswith("auto-"):
@@ -192,7 +208,7 @@ def on_message(client, userdata, msg):
         if not open_connection and not close_connection:
             return
         
-        conn = get_db_connection()
+        
 
         if open_connection:
             ip = open_connection.group(1)
@@ -200,36 +216,49 @@ def on_message(client, userdata, msg):
 
             if not is_device_client(client_id):
                 print(f"ℹ️ Non-device MQTT client ignored: {client_id}")
-                conn.close()
                 return
+
+            conn = get_db_connection()
             
             if get_device_uid(conn, client_id):
                 update_device(conn, get_device_uid(conn, client_id), ip_address=ip, connected=True)
                 conn.close()
                 return
             else:
-                create_device(conn, client_id, ip)
-                print(f"✅ New device registered: {device_name}")
-                conn.close()
+                try:
+                    create_device(conn, client_id, ip)
+                finally:
+                    conn.close()
+
+                print(f"✅ New device registered: {client_id} with IP {ip}")
+
+                try:
+                    provisioning_worker.submit(provision_registered_device, client_id)
+                except Exception as e:
+                    print(f"❌ Error occurred while submitting provisioning task for {client_id}: {e}")
+
                 return
         else:
             client_id = close_connection.group(1)
 
             if not is_device_client(client_id):
-                conn.close()
                 return
 
-            device_uid = get_device_uid(conn, client_id)
+            conn = get_db_connection()
 
-            if device_uid:
-                update_device(conn, device_uid, connected=False)
-                
-            conn.close()
+            try:
+                device_uid = get_device_uid(conn, client_id)
+
+                if device_uid:
+                    update_device(conn, device_uid, connected=False)
+            finally:    
+                conn.close()
+
             return
 
 
-    if topic.startswith("devices/"):
-        if len(parts) < 3:
+    if topic.startswith(("devices/", "secured/")):
+        if len(parts) < 3 or not parts[1] or not any(parts[2:]):
             print("❌ Invalid device topic")
             return
         
@@ -237,7 +266,6 @@ def on_message(client, userdata, msg):
         
         try:
             conn = get_db_connection()
-            #print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"), " ✅ DB connected")
 
             device_uid = get_device_uid(conn, device_name)
             if not device_uid:
@@ -285,9 +313,17 @@ client.username_pw_set(
 )
 
 client.on_connect = on_connect
+
+# Enable TLS and verify broker certificate
+client.tls_set(
+    ca_certs=CA_CERT,
+    cert_reqs=ssl.CERT_REQUIRED,
+    tls_version=ssl.PROTOCOL_TLS_CLIENT
+)
+
 client.on_message = on_message
 
-print("✅ Connecting to MQTT...")
+print("ℹ️  Connecting to", BROKER)
 client.connect(BROKER, PORT, 60)
 
 client.loop_forever()

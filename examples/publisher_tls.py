@@ -13,7 +13,7 @@ from pathlib import Path
 BROKER = "localhost"
 PORT = 8883
 DEVICE_NAME = "pi1"
-PASSWORD = "vAkKWyKsZ4_N"
+PASSWORD = "25d43187-818c-4a45-9fc9-2cc88c890a27"
 
 CA_CERT = Path(__file__).resolve().parent.parent / "certs" / "ca.crt"
 
@@ -60,7 +60,7 @@ try:
             "timestamp": datetime.now(UTC).isoformat()
         }
 
-        topic = f"devices/{DEVICE_NAME}/temperature"
+        topic = f"secured/{DEVICE_NAME}/temperature"
 
         result = client.publish(topic, json.dumps(payload), qos=1)
 

@@ -38,9 +38,9 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "mosquitto_ctrl -h localhost -p 1883 -u \"$${DYNSEC_ADMIN_USER}\" -P \"$${DYNSEC_ADMIN_PASS}\" dynsec listRoles >/dev/null 2>&1"]
-      interval: 5s
+      interval: 30s
       timeout: 3s
-      retries: 10
+      retries: 3
       start_period: 10s
 
   node-ingest:
