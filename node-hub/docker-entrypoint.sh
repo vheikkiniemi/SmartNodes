@@ -32,7 +32,8 @@ if [ ! -f "$CERT_DIR/ca.crt" ] || [ ! -f "$CERT_DIR/ca.key" ]; then
         -keyout "$CERT_DIR/ca.key" \
         -out "$CERT_DIR/ca.crt" \
         -days 365 \
-        -subj "/CN=MQTT Test CA"
+        -subj "/CN=MQTT Test CA" \
+        -addext "keyUsage=critical,keyCertSign,cRLSign"
 fi
 
 # Server certificate can be replaced without regenerating the CA.

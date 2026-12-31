@@ -2,7 +2,7 @@ FROM python:3.15-alpine
 
 # Install mosquitto (which contains mosquitto_ctrl) and libedit
 RUN apk update && \
-    apk add --no-cache mosquitto libedit && \
+    apk add --no-cache mosquitto libedit coreutils mosquitto-clients && \
     # Clean up the actual broker daemon to save space, keeping only the CLI tools
     rm -f /usr/sbin/mosquitto /usr/bin/mosquitto_passwd
 

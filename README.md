@@ -132,7 +132,8 @@ SmartNodes/
 ├── docs/
 ├── examples/
 ├── images/
-├── docker-compose.yml
+├── certs/
+├── compose.yml
 ├── .env.example
 └── README.md
 ```
@@ -184,11 +185,7 @@ SmartNodes is suitable for:
 
 Future development includes:
 
-- Device authentication
-- MQTT authorization
-- HTTPS support
 - Web dashboard
-- Device provisioning
 - Monitoring and metrics
 - AI-assisted analytics
 - High availability

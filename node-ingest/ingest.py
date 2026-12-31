@@ -171,7 +171,7 @@ def update_device(conn, device_uid, ip_address=None, connected=None):
 
 def on_connect(client, userdata, flags, rc, properties=None):
     if rc == 0:
-        print(f"✅ Connected as {INGESTORUSER}")
+        print(f"✅ {client._client_id.decode('utf-8')} connected to broker {BROKER}:{PORT} with result code {rc}")
     else:
         print(f"❌ Connection failed: {rc}")
         
@@ -215,7 +215,7 @@ def on_message(client, userdata, msg):
             client_id = open_connection.group(3)
 
             if not is_device_client(client_id):
-                print(f"ℹ️ Non-device MQTT client ignored: {client_id}")
+                print(f"⚠️  Non-device MQTT client ignored: {client_id} with Topic: {topic} and Payload: {payload}")
                 return
 
             conn = get_db_connection()
@@ -291,7 +291,7 @@ def on_message(client, userdata, msg):
                 )
 
             conn.commit()
-            print(datetime.now().strftime("%Y-%m-%d %H:%M:%S"), " ✅ Inserted message:", payload, "from device:", device_name)
+            print("✅ Inserted message:",datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "with payload:", payload, "from device:", device_name)
 
         except Exception as e:
             print("❌ DB ERROR:", e)
@@ -323,7 +323,7 @@ client.tls_set(
 
 client.on_message = on_message
 
-print("ℹ️  Connecting to", BROKER)
+print("1️⃣  Connecting to", BROKER, end ="... ")
 client.connect(BROKER, PORT, 60)
 
 client.loop_forever()

@@ -1,15 +1,5 @@
-# REST API
+# TLS certificates
 
-## Devices
+The build generates `ca.crt` in this directory. MQTT clients use it to verify the broker’s TLS certificate.
 
- | Method  | Endpoint |
- | -------- | --------------------------- |
- | GET |      /api/devices |
- | GET |    /api/devices/{device_uid} |
-
-## Messages
-
- | Method  | Endpoint |
- | -------- | --------------------------- |
- | GET |      /api/messages |
- | GET |    /api/messages/{device_uid} |
+`ca.crt` is excluded from Git. This README keeps the `certs/` directory in the repository so it is available after cloning.
